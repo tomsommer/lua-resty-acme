@@ -392,7 +392,13 @@ end
 -- returns the time window in which the CA suggests to renew the cert. The second value is
 -- false if the CA can't be asked for other certs either
 local function get_renewal_window(key, cert)
-  local cert_id = util.get_cert_id(cert)
+  local cert_id, err = util.get_cert_id(cert)
+  if not cert_id then
+    log(ngx_WARN, "can't get renewal information for ", key, ": ", err)
+    -- luaossl can't read extensions
+    return nil, openssl.x509.new(cert).get_extension ~= nil
+  end
+
   local storage_key = renewal_info_key_prefix .. key
   local serialized = AUTOSSL.storage:get(storage_key)
   local window = serialized and json.decode(serialized)
@@ -415,7 +421,7 @@ local function get_renewal_window(key, cert)
   local info, err, status = client:get_renewal_info(cert)
   if not info then
     log(ngx_WARN, "can't get renewal information for ", key, ": ", err)
-    return nil, cert_id == nil or (status ~= nil and status < 429)
+    return nil, status ~= nil and status < 429
   end
   if info.explanation_url then
     log(ngx_INFO, "the renewal window of ", key, " is explained at ", info.explanation_url)
