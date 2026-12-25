@@ -111,6 +111,7 @@ local reserved_words_re = table.concat({
   account_private_key_prefix,
   certificate_failure_lock_key_prefix,
   certificate_failure_count_prefix,
+  renewal_info_key_prefix,
 }, '|')
 reserved_words_re = "^(" .. reserved_words_re .. ")"
 
