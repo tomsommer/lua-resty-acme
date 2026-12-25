@@ -232,8 +232,8 @@ function _M:jws(url, payload, nonce)
     payload = payload
   }
 
-  -- TODO: much better handling
-  if payload and payload.contact then
+  -- newAccount is signed with the key itself, everything else with the account URL
+  if self.directory and url == self.directory["newAccount"] then
     jws.protected.jwk = jwk
 
     if self.eab_required then
