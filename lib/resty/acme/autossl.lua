@@ -339,13 +339,7 @@ function AUTOSSL.update_cert(data)
     return nil
   end
   -- from here on the domain is the one that the certificate is stored under
-  data = {
-    domain = names[1],
-    names = names,
-    renew = data.renew,
-    type = data.type,
-    replaces = data.replaces,
-  }
+  data = setmetatable({ domain = names[1], names = names }, { __index = data })
 
   -- If its failed in the past and its still cooling down
   -- we dont do anything right now
